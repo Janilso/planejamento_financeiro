@@ -9,6 +9,7 @@ import 'package:planejamento_financeiro/screens/splash.dart';
 import 'package:planejamento_financeiro/theme/theme.dart';
 import 'package:planejamento_financeiro/widgets/balance_tab_view.dart';
 import 'package:planejamento_financeiro/widgets/load/load.dart';
+import 'package:planejamento_financeiro/widgets/logo_animado.dart';
 
 import '../fakes.dart';
 import '../helpers.dart';
@@ -123,6 +124,21 @@ void main() {
 
     expect(abasCedo, lessThan(abasFim));
     expect(cartaoCedo, greaterThan(cartaoFim));
+  });
+
+  testWidgets('as folhas balançam na splash, sem ficar paradas', (
+    tester,
+  ) async {
+    await montar(tester, repoComDados());
+    await passar(tester, 1600);
+    expect(
+      tester.widget<LogoAnimado>(find.byType(LogoAnimado)).balancar,
+      isTrue,
+    );
+    final antes = tester.getRect(folha1()).left;
+    await passar(tester, 150);
+    expect(tester.getRect(folha1()).left, isNot(antes));
+    await passar(tester, 1000);
   });
 
   testWidgets('sem sessão, vai para o login sem buscar', (tester) async {
