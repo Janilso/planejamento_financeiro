@@ -26,9 +26,12 @@ class AppFormField extends StatelessWidget {
   final bool enabled;
   final int? maxLength;
   final int? minLength;
+  // Chave do campo de texto (a animação de editar mede onde o texto fica).
+  final GlobalKey? fieldKey;
 
   const AppFormField({
     super.key,
+    this.fieldKey,
     this.type = TypeInput.text,
     this.typeBalance = TypeBalance.gains,
     this.label = "",
@@ -70,6 +73,7 @@ class AppFormField extends StatelessWidget {
       case TypeInput.text:
         // Rótulo, exemplo, erro e sublinhado vêm do inputDecorationTheme.
         return FormBuilderTextField(
+          key: fieldKey,
           name: name,
           inputFormatters: inputFormatters,
           autofocus: autofocus,

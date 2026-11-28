@@ -7,7 +7,9 @@ import 'package:planejamento_financeiro/theme/spacing.dart';
 import 'package:planejamento_financeiro/widgets/state_message.dart';
 import 'package:planejamento_financeiro/widgets/balance/balance.dart';
 import 'package:planejamento_financeiro/widgets/balance/enum.dart';
-import 'package:planejamento_financeiro/widgets/base_modal.dart';
+import 'package:planejamento_financeiro/commons/formats.dart';
+import 'package:planejamento_financeiro/extensions/string.dart';
+import 'package:planejamento_financeiro/widgets/modal_animado.dart';
 import 'package:planejamento_financeiro/widgets/delete_dialog.dart';
 import 'package:planejamento_financeiro/widgets/formBalance/form_balance.dart';
 
@@ -48,6 +50,9 @@ class _BalanceTabViewState extends State<BalanceTabView>
   // Itens já excluídos na API: saem da lista até a recarga chegar, porque o
   // Dismissible não pode continuar na árvore depois do arraste.
   final Set<String> _removed = {};
+
+  // Avisa qual linha acabou de ser salva, para ela piscar.
+  final _salva = ValueNotifier<String?>(null);
 
   String _keyOf(BalanceModel b) => '${b.id}-${b.installment}';
 
@@ -103,6 +108,7 @@ class _BalanceTabViewState extends State<BalanceTabView>
   void dispose() {
     _tabController.animation?.removeListener(_handleTabProgress);
     _tabController.dispose();
+    _salva.dispose();
     super.dispose();
   }
 
@@ -227,28 +233,53 @@ class _BalanceTabViewState extends State<BalanceTabView>
                         setState(() => _removed.add(_keyOf(balance))),
                     child: Column(
                       children: [
-                        Balance(
-                          onTap: () => baseModal(
-                            context,
-                            FormBalance(
-                              typeBalance: balance.type,
-                              balanceEdit: balance,
-                              onSubmit: widget.onEdit == null
-                                  ? null
-                                  : (edited) => widget.onEdit!(balance, edited),
-                              onDelete: widget.onDelete == null
-                                  ? null
-                                  : (only) => widget.onDelete!(
-                                      balance,
-                                      onlyInstallment: only,
-                                    ),
+                        Builder(
+                          builder: (rowCtx) => LinhaPisca(
+                            chave: _keyOf(balance),
+                            salva: _salva,
+                            tone: isGain
+                                ? AppColors.primary
+                                : AppColors.secondary,
+                            child: Balance(
+                              onTap: () => abrirModalEdicao(
+                                rowCtx,
+                                FormBalance(
+                                  typeBalance: balance.type,
+                                  balanceEdit: balance,
+                                  onSubmit: widget.onEdit == null
+                                      ? null
+                                      : (edited) async {
+                                          await widget.onEdit!(balance, edited);
+                                          _salva.value = _keyOf(balance);
+                                        },
+                                  onDelete: widget.onDelete == null
+                                      ? null
+                                      : (only) => widget.onDelete!(
+                                          balance,
+                                          onlyInstallment: only,
+                                        ),
+                                ),
+                                linha: Balance(
+                                  name: balance.name,
+                                  subtitle: balanceSubtitle(balance),
+                                  value: balance.value,
+                                  isDanger: !isGain,
+                                  realized: balance.realized,
+                                  ocultarNomeEValor: true,
+                                ),
+                                nome: balance.name.capitalize(),
+                                valor: AppFormats.valueToMoney(balance.value),
+                                tone: isGain
+                                    ? AppColors.primary
+                                    : AppColors.secondary,
+                              ),
+                              name: balance.name,
+                              subtitle: balanceSubtitle(balance),
+                              value: balance.value,
+                              isDanger: !isGain,
+                              realized: balance.realized,
                             ),
                           ),
-                          name: balance.name,
-                          subtitle: balanceSubtitle(balance),
-                          value: balance.value,
-                          isDanger: !isGain,
-                          realized: balance.realized,
                         ),
                         if (index != visible.length)
                           const Divider(color: AppColors.grayLight, height: 0),

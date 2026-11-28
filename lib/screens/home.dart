@@ -18,11 +18,11 @@ import 'package:planejamento_financeiro/widgets/state_message.dart';
 import 'package:planejamento_financeiro/widgets/balance/enum.dart';
 import 'package:planejamento_financeiro/widgets/balance_resume.dart';
 import 'package:planejamento_financeiro/widgets/balance_tab_view.dart';
-import 'package:planejamento_financeiro/widgets/base_modal.dart';
 import 'package:planejamento_financeiro/widgets/formBalance/form_balance.dart';
 import 'package:planejamento_financeiro/widgets/infiniteTabelView/infinite_tabel_view.dart';
 import 'package:planejamento_financeiro/widgets/entrada_home.dart';
 import 'package:planejamento_financeiro/widgets/load/load.dart';
+import 'package:planejamento_financeiro/widgets/modal_animado.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -325,20 +325,22 @@ class _HomeScreenState extends State<HomeScreen> {
           return Scaffold(
             backgroundColor: tone,
             body: body,
-            floatingActionButton: FloatingActionButton(
-              tooltip: 'Novo lançamento',
-              onPressed: _loadFailed
-                  ? null
-                  : () => baseModal(
-                      context,
-                      FormBalance(
-                        typeBalance: typeBalancePage,
-                        onSubmit: _onSubmitCreate,
+            floatingActionButton: Builder(
+              builder: (fabCtx) => FloatingActionButton(
+                tooltip: 'Novo lançamento',
+                onPressed: _loadFailed
+                    ? null
+                    : () => abrirModalAdicionar(
+                        fabCtx,
+                        FormBalance(
+                          typeBalance: typeBalancePage,
+                          onSubmit: _onSubmitCreate,
+                        ),
                       ),
-                    ),
-              backgroundColor: _loadFailed ? tone.withAlpha(110) : tone,
-              foregroundColor: AppColors.white,
-              child: const Icon(AppIcons.plus),
+                backgroundColor: _loadFailed ? tone.withAlpha(110) : tone,
+                foregroundColor: AppColors.white,
+                child: const Icon(AppIcons.plus),
+              ),
             ),
           );
         },

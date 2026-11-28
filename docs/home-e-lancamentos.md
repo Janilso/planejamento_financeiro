@@ -92,7 +92,8 @@ A cor muda com a aba de tipo: verde-água (`#44A2A6`) para ganhos e coral (`#F76
 - **Excluir pela edição:** o botão "Excluir" (só na edição) abre o mesmo diálogo do arraste e chama `onDelete(onlyInstallment)`. Se falhar, o modal fica aberto e mostra "Não foi possível excluir".
 - O cursor, o puxador e a seleção seguem a cor do tipo.
 - O botão "Salvar" fica sem ícone, em carregando, e não responde a toques repetidos até a resposta chegar.
-- **Sucesso:** o modal fecha e a lista recarrega.
+- **Como abre:** o + e o toque numa linha abrem o modal animado (`abrirModalAdicionar` e `abrirModalEdicao`); detalhes em `docs/tema-e-layout.md`.
+- **Sucesso:** o modal fecha e a lista recarrega; na edição, a linha salva pisca.
 - **Erro:** a mensagem aparece **dentro do modal**, acima do botão. Uma SnackBar ficaria escondida atrás dele. A mensagem é a da API (`ApiException`) ou "Não foi possível salvar".
 - **Valores:** `AppFormats.stringMoneyToDouble` converte "R$ 1.234,56" em `1234.56`.
 

@@ -9,6 +9,7 @@ import 'package:planejamento_financeiro/theme/colors.dart';
 import 'package:planejamento_financeiro/theme/spacing.dart';
 import 'package:planejamento_financeiro/widgets/balance/enum.dart';
 import 'package:planejamento_financeiro/widgets/button.dart';
+import 'package:planejamento_financeiro/widgets/modal_animado.dart';
 import 'package:planejamento_financeiro/widgets/delete_dialog.dart';
 import 'package:planejamento_financeiro/widgets/formBalance/balance_fields.dart';
 import 'package:planejamento_financeiro/widgets/formField/enum.dart';
@@ -173,54 +174,71 @@ class _FormBalanceState extends State<FormBalance> {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.base),
-            child: Text(
-              '${widget.balanceEdit == null ? 'Novo' : 'Editar'} '
-              '${isGain ? 'ganho' : 'gasto'}',
-              style: textTheme.titleSmall!.copyWith(
-                fontWeight: FontWeight.w600,
+          Etapa(
+            0,
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.base),
+              child: Text(
+                '${widget.balanceEdit == null ? 'Novo' : 'Editar'} '
+                '${isGain ? 'ganho' : 'gasto'}',
+                style: textTheme.titleSmall!.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
-          AppFormField(
-            name: BalanceFields.name,
-            label: 'Nome',
-            typeBalance: widget.typeBalance,
-            maxLength: 30,
-            hintText: widget.typeBalance == TypeBalance.gains
-                ? 'Nome do ganho'
-                : 'Nome do gasto',
-            validator: FormBuilderValidators.compose([
-              FormBuilderValidators.required(),
-              FormBuilderValidators.maxLength(30),
-            ]),
-            autofocus: true,
+          Etapa(
+            1,
+            AppFormField(
+              fieldKey: VooCampos.maybeOf(context)?.nome,
+              name: BalanceFields.name,
+              label: 'Nome',
+              typeBalance: widget.typeBalance,
+              maxLength: 30,
+              hintText: widget.typeBalance == TypeBalance.gains
+                  ? 'Nome do ganho'
+                  : 'Nome do gasto',
+              validator: FormBuilderValidators.compose([
+                FormBuilderValidators.required(),
+                FormBuilderValidators.maxLength(30),
+              ]),
+              autofocus: true,
+            ),
           ),
-          AppFormField(
-            name: BalanceFields.value,
-            label: _isInstallmentedEdit ? 'Valor total' : 'Valor',
-            typeBalance: widget.typeBalance,
-            keyboardType: TextInputType.number,
-            validator: FormBuilderValidators.compose([
-              FormBuilderValidators.required(),
-            ]),
-            hintText: 'R\$ 0,00',
-            inputFormatters: [formatterMoney],
+          Etapa(
+            2,
+            AppFormField(
+              fieldKey: VooCampos.maybeOf(context)?.valor,
+              name: BalanceFields.value,
+              label: _isInstallmentedEdit ? 'Valor total' : 'Valor',
+              typeBalance: widget.typeBalance,
+              keyboardType: TextInputType.number,
+              validator: FormBuilderValidators.compose([
+                FormBuilderValidators.required(),
+              ]),
+              hintText: 'R\$ 0,00',
+              inputFormatters: [formatterMoney],
+            ),
           ),
-          AppFormField(
-            name: BalanceFields.realized,
-            label: "Realizado",
-            type: TypeInput.switchh,
-            typeBalance: widget.typeBalance,
+          Etapa(
+            3,
+            AppFormField(
+              name: BalanceFields.realized,
+              label: "Realizado",
+              type: TypeInput.switchh,
+              typeBalance: widget.typeBalance,
+            ),
           ),
-          AppFormField(
-            name: BalanceFields.totalInstallment,
-            label: 'Parcelas',
-            typeBalance: widget.typeBalance,
-            type: TypeInput.spin,
-            minLength: 1,
-            maxLength: 30,
+          Etapa(
+            4,
+            AppFormField(
+              name: BalanceFields.totalInstallment,
+              label: 'Parcelas',
+              typeBalance: widget.typeBalance,
+              type: TypeInput.spin,
+              minLength: 1,
+              maxLength: 30,
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           if (_error != null)
@@ -232,11 +250,14 @@ class _FormBalanceState extends State<FormBalance> {
                 style: textTheme.bodyMedium!.copyWith(color: AppColors.danger),
               ),
             ),
-          AppButton(
-            text: "Salvar",
-            loading: _saving,
-            backgroundColor: tone,
-            onPressed: _onSubmit,
+          Etapa(
+            5,
+            AppButton(
+              text: "Salvar",
+              loading: _saving,
+              backgroundColor: tone,
+              onPressed: _onSubmit,
+            ),
           ),
           if (widget.balanceEdit != null && widget.onDelete != null)
             Padding(
