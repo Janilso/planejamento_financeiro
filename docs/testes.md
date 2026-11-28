@@ -42,6 +42,7 @@ dart format --output=none --set-exit-if-changed lib test
 | `screens/splash_para_home_test.dart` | Splash logada: busca durante a espera, folhas saindo, home entrando sem loader, sem sessão, falha da busca e movimento reduzido. Usa passos de 50 ms |
 | `widgets/logo_animado_test.dart` | Logo da splash: tamanho, partes fora do lugar no começo, tudo no lugar em 1,5 s, faixas do texto sem cortar letras, movimento reduzido, o balanço das folhas no login e a saída (folhas pela direita, texto some) |
 | `widgets/delete_dialog_test.dart` | Opções, textos, cor de perigo e acessibilidade do diálogo de excluir |
+| `widgets/modal_animado_test.dart` | Modal de adicionar (círculo a partir do +, formulário depois, fechar, movimento reduzido) e de editar (linha ergue, nome e valor saem da linha, passam pelo meio e pousam exatamente no texto dos campos, fechar) e o piscar da linha ao salvar. Usa passos de 50 ms |
 | `widgets/form_balance_test.dart` | Título, estilo único dos valores, contador, Excluir pela edição e acessibilidade |
 | `volumes_test.dart` | Os históricos sintéticos (`test/volumes.dart`): contagem de itens, meses, ids, datas às 15:00Z e determinismo |
 | `tool/perf_resumo_test.dart` | O resumo das medições de desempenho (`tool/perf_resumo.dart`): mediana das rodadas e os vereditos aprovado, reprovado, limite e já existe |

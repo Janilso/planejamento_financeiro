@@ -28,6 +28,8 @@ class Balance extends StatelessWidget {
   final bool isDanger;
   final bool realized;
   final GestureTapCallback? onTap;
+  // A cópia da linha que ergue ao editar: o nome e o valor voam à parte.
+  final bool ocultarNomeEValor;
 
   const Balance({
     super.key,
@@ -37,6 +39,7 @@ class Balance extends StatelessWidget {
     this.isDanger = false,
     this.realized = true,
     this.onTap,
+    this.ocultarNomeEValor = false,
   });
 
   @override
@@ -64,11 +67,14 @@ class Balance extends StatelessWidget {
             color: tone,
           ),
         ),
-        title: Text(
-          name.capitalize(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.bodyLarge,
+        title: Opacity(
+          opacity: ocultarNomeEValor ? 0 : 1,
+          child: Text(
+            name.capitalize(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodyLarge,
+          ),
         ),
         subtitle: subtitle == null
             ? null
@@ -78,11 +84,14 @@ class Balance extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-        trailing: Text(
-          AppFormats.valueToMoney(value),
-          style: textTheme.bodyLarge!.copyWith(
-            color: tone,
-            fontFeatures: const [FontFeature.tabularFigures()],
+        trailing: Opacity(
+          opacity: ocultarNomeEValor ? 0 : 1,
+          child: Text(
+            AppFormats.valueToMoney(value),
+            style: textTheme.bodyLarge!.copyWith(
+              color: tone,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ),
