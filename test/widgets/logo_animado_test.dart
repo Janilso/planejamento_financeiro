@@ -206,6 +206,20 @@ void main() {
       expect(desvios(tester), isNot(antes));
     });
 
+    testWidgets(
+      'o balanço já corre durante a entrada, sem esperar ela acabar',
+      (tester) async {
+        await montar(tester, balancar: true);
+        // Aos 1,4 s a folha de baixo já parou de entrar, e ainda assim se mexe.
+        await tester.pump(const Duration(milliseconds: 1400));
+        final antes = desvios(tester);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(desvios(tester), isNot(antes));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(desvios(tester), isNot(antes));
+      },
+    );
+
     testWidgets('as folhas não balançam juntas', (tester) async {
       await montar(tester, entrada: false, balancar: true);
       await tester.pump(const Duration(milliseconds: 300));

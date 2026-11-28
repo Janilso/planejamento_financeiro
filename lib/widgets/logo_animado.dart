@@ -16,8 +16,9 @@ const _alturaSvg = 118.0;
 // antes da troca de tela; com as animações desligadas no sistema, já começa
 // parado.
 //
-// No login, `balancar` deixa as três folhas indo e voltando até 3 dp na
-// horizontal, sem parar, cada uma um pouco atrasada em relação à outra. Sem
+// Com `balancar` (splash e login), as três folhas vão e voltam até 3 dp na
+// horizontal, sem parar nunca (na entrada, depois dela, na saída e no voo até o
+// login), cada uma um pouco atrasada em relação à outra. Sem
 // `entrada`, o logo já começa montado (quando chega voando da splash).
 class LogoAnimado extends StatefulWidget {
   const LogoAnimado({
@@ -61,6 +62,11 @@ class _LogoAnimadoState extends State<LogoAnimado>
   );
   bool _iniciado = false;
 
+  // Relógio comum a todos os logos: o balanço é calculado a partir dele, então
+  // o logo do login (e o do voo entre as telas) continua na mesma fase em que
+  // a splash estava, sem recomeçar nem parar.
+  static final _relogio = Stopwatch()..start();
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -70,18 +76,23 @@ class _LogoAnimadoState extends State<LogoAnimado>
       _controller.value = 1;
       return;
     }
+    _balancar();
     if (!widget.entrada) {
       _controller.value = 1;
-      _balancar();
       return;
     }
-    _controller.forward().then((_) => _balancar());
+    _controller.forward();
   }
 
+  // O balanço começa junto com o logo (entrada, parado ou saindo) e não para.
   void _balancar() {
-    if (!widget.balancar || !mounted) return;
+    if (!widget.balancar) return;
+    final ms = _relogio.elapsedMilliseconds;
+    final ciclo = LogoAnimado.cicloDoBalanco.inMilliseconds;
+    _balanco.value = (ms % ciclo) / ciclo;
     _balanco.repeat();
-    _rampa.forward();
+    _rampa.value = (ms / _rampa.duration!.inMilliseconds).clamp(0.0, 1.0);
+    if (_rampa.value < 1) _rampa.forward();
   }
 
   @override

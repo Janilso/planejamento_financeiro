@@ -119,7 +119,7 @@ class _SplashScreenState extends State<SplashScreen>
             children: [
               Hero(
                 tag: logoHeroTag,
-                child: LogoAnimado(saida: _saida),
+                child: LogoAnimado(balancar: true, saida: _saida),
               ),
               const SizedBox(height: AppSpacing.md),
               Container(
