@@ -108,4 +108,86 @@ void main() {
     expect(expired, 1);
     expect(apiAdapter.requests, hasLength(1));
   });
+
+  test('403 também renova o token e repete a requisição', () async {
+    storage.tokens = const AuthTokens(token: 't', refreshToken: 'r');
+    apiAdapter.responses.addAll([
+      const FakeResponse(403, {}),
+      const FakeResponse(200, {'ok': true}),
+    ]);
+    authAdapter.responses.add(
+      const FakeResponse(200, {'token': 't2', 'refreshToken': 'r2'}),
+    );
+
+    final res = await api.get('/balances');
+
+    expect(res.statusCode, 200);
+    expect(apiAdapter.requests.last.headers['Authorization'], 'Bearer t2');
+  });
+
+  test('refresh que falha com erro do servidor encerra a sessão', () async {
+    storage.tokens = const AuthTokens(token: 't', refreshToken: 'r');
+    apiAdapter.responses.add(const FakeResponse(403, {}));
+    authAdapter.responses.add(const FakeResponse(500, {}));
+
+    await expectLater(api.get('/balances'), throwsA(isA<DioException>()));
+
+    expect(storage.tokens, isNull);
+    expect(expired, 1);
+  });
+
+  group('logout', () {
+    test('com o token válido revoga na API e apaga os tokens', () async {
+      storage.tokens = const AuthTokens(token: 't', refreshToken: 'r');
+      authAdapter.responses.add(const FakeResponse(204, {}));
+
+      await auth.logout();
+
+      expect(authAdapter.requests, hasLength(1));
+      expect(authAdapter.requests.single.path, '/auth/logout');
+      expect(authAdapter.requests.single.headers['Authorization'], 'Bearer t');
+      expect(storage.tokens, isNull);
+    });
+
+    test('com o token vencido renova antes e revoga a sessão', () async {
+      storage.tokens = const AuthTokens(token: 't', refreshToken: 'r');
+      authAdapter.responses.addAll([
+        const FakeResponse(403, {}),
+        const FakeResponse(200, {'token': 't2', 'refreshToken': 'r2'}),
+        const FakeResponse(204, {}),
+      ]);
+
+      await auth.logout();
+
+      expect(authAdapter.requests.map((r) => r.path), [
+        '/auth/logout',
+        '/auth/refresh',
+        '/auth/logout',
+      ]);
+      expect(authAdapter.requests.last.headers['Authorization'], 'Bearer t2');
+      expect(storage.tokens, isNull);
+    });
+
+    test(
+      'se não der para renovar, apaga os tokens locais mesmo assim',
+      () async {
+        storage.tokens = const AuthTokens(token: 't', refreshToken: 'r');
+        authAdapter.responses.addAll([
+          const FakeResponse(403, {}),
+          const FakeResponse(401, {}),
+        ]);
+
+        await auth.logout();
+
+        expect(authAdapter.requests, hasLength(2));
+        expect(storage.tokens, isNull);
+      },
+    );
+
+    test('sem tokens salvos não chama a API', () async {
+      await auth.logout();
+
+      expect(authAdapter.requests, isEmpty);
+    });
+  });
 }
