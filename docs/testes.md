@@ -27,7 +27,7 @@ dart format --output=none --set-exit-if-changed lib test
 | `commons/months_test.dart` | Meses sem repetir nem pular, `dateForNewBalance`, `monthKey` |
 | `models/balance_test.dart` | `isInstallmented` |
 | `network/http_client_test.dart` | Headers, params, `patch`, `responseType` e erro em bytes de volta como JSON |
-| `repository/auth_test.dart` | Login, `Bearer`, renovação, dois 401 simultâneos com um refresh só, sessão expirada |
+| `repository/auth_test.dart` | Login, `Bearer`, renovação em 401 e 403, dois 401 simultâneos com um refresh só, sessão expirada (401 ou erro do servidor), logout que renova o token vencido antes de revogar |
 | `repository/session_test.dart` | `hasSession` |
 | `repository/balance_test.dart` | Formato da API, `parseBalances`, mensagem de erro do `getBalances`, corpo do `POST`, rota da parcela, 409 |
 | `screens/login_para_home_test.dart` | A transição do login para a home: busca antes de navegar, voo do botão ao cartão, `Hero` desligado ao fim, abas e resumo descendo, erro na busca, login que falha e animações desligadas |

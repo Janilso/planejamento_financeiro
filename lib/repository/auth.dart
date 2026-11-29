@@ -35,19 +35,32 @@ class AuthRepository {
   }
 
   // Revoga o refresh na API quando possível; os tokens locais sempre saem.
+  // O token de acesso dura 15 minutos e o logout exige um válido: se ele já
+  // venceu (401/403), renova uma vez e tenta de novo. Sem isso, o refresh
+  // token continuaria valendo no servidor por até 15 dias.
   Future<void> logout() async {
-    final current = await _storage.read();
-    if (current != null) {
-      try {
-        await _client.post(
-          ClientRequest(
-            url: '/auth/logout',
-            headers: {'Authorization': 'Bearer ${current.token}'},
-          ),
-        );
-      } catch (_) {}
-    }
+    try {
+      await _revokeSession();
+    } on ClientResponse catch (error) {
+      final expired = error.status == 401 || error.status == 403;
+      if (expired && await refresh()) {
+        try {
+          await _revokeSession();
+        } catch (_) {}
+      }
+    } catch (_) {}
     await _storage.clear();
+  }
+
+  Future<void> _revokeSession() async {
+    final current = await _storage.read();
+    if (current == null) return;
+    await _client.post(
+      ClientRequest(
+        url: '/auth/logout',
+        headers: {'Authorization': 'Bearer ${current.token}'},
+      ),
+    );
   }
 
   AuthTokens _tokensFrom(dynamic data) {

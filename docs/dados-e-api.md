@@ -34,13 +34,14 @@
 
 O app não exclui parcelas soltas: mudar a quantidade de parcelas é pela edição (`updateBalance`). A rota `DELETE /balances/:id/installments/:n` continua na API, mas o app não a usa.
 
-O contrato completo de cada rota (campos, regras e erros) está no Swagger da API, em `/docs`.
+O contrato completo de cada rota (campos, regras e erros) está no Swagger da API, em `/docs`. Em produção a API não serve o Swagger (`/docs` responde 404): consulte-o rodando a API localmente.
 
 ## Erros
 
 Uma resposta fora de 2xx vira `ApiException(status, message)`:
 
 - **409** → "Você já tem um lançamento com esse nome.";
+- **422** (`LimitError`, teto de 20.000 itens por usuário) segue a regra geral: a mensagem da API aparece no modal;
 - se a API mandou `message`, ela é usada (as mensagens da API são em pt-BR);
 - sem resposta → "Não foi possível falar com o servidor.".
 

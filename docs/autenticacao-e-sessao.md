@@ -43,7 +43,9 @@ sequenceDiagram
 - `AuthRepository`:
   - `loginWithGoogleIdToken` grava os tokens;
   - `refresh()` devolve `true` se renovou e `false` se a sessão não pode mais ser renovada;
-  - `logout()` tenta revogar na API, mas **sempre** apaga os tokens locais, mesmo sem rede.
+  - `logout()` tenta revogar na API, mas **sempre** apaga os tokens locais, mesmo sem rede. O logout exige um token de acesso válido e ele dura só 15 minutos: se a API responder 401/403, o app renova com `refresh()` e tenta de novo uma vez. Sem isso, o refresh token continuaria valendo no servidor por até 15 dias.
+
+**Validade e rotação (regras da API):** o token de acesso vale 15 minutos e o refresh token, 15 dias. Cada refresh devolve um par novo e o antigo deixa de valer. Reusar um refresh token já trocado derruba a sessão inteira (só um novo login entra de novo), por isso o app **nunca** pode mandar o mesmo refresh token duas vezes. O `QueuedInterceptor` garante um refresh por vez, e `refresh()` só é chamado por ele e pelo logout.
 
 ## Renovação automática (`lib/network/auth_interceptor.dart`)
 
@@ -52,7 +54,7 @@ O `AuthInterceptor` é um `QueuedInterceptor` no Dio da API:
 1. **Toda requisição** recebe `Authorization: Bearer <token>`, quando há token salvo.
 2. **Num 401 ou 403**, chama `refresh()` e repete a requisição uma vez (marcada com `auth_retried`, para não entrar em laço).
 3. **Vários 401 ao mesmo tempo** geram **um refresh só**: como os erros são tratados em fila, os seguintes percebem que o token salvo já é outro e só repetem a requisição.
-4. **Se o refresh falhar**, apaga os tokens e chama `onSessionExpired`. No app, isso volta ao login com "Sua sessão expirou. Entre de novo." (`lib/network/session_events.dart` e `lib/main.dart`).
+4. **Se o refresh falhar** (401, erro do servidor ou rede), apaga os tokens e chama `onSessionExpired`. No app, isso volta ao login com "Sua sessão expirou. Entre de novo." (`lib/network/session_events.dart` e `lib/main.dart`).
 
 ## Sair
 
