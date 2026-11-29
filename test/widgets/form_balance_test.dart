@@ -157,14 +157,14 @@ void main() {
       FormBalance(
         typeBalance: 'gains',
         balanceEdit: aluguel,
-        onDelete: (only) async => recebido = only,
+        onDelete: () async => recebido = true,
       ),
     );
     await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Excluir').last);
     await tester.pumpAndSettle();
-    expect(recebido, isFalse);
+    expect(recebido, isTrue);
     expect(find.text('Editar ganho'), findsNothing);
   });
 
@@ -174,7 +174,7 @@ void main() {
       FormBalance(
         typeBalance: 'gains',
         balanceEdit: aluguel,
-        onDelete: (_) async => throw Exception('falhou'),
+        onDelete: () async => throw Exception('falhou'),
       ),
     );
     await tester.tap(find.text('Excluir'));
@@ -185,8 +185,120 @@ void main() {
     expect(find.text('Editar ganho'), findsOneWidget);
   });
 
+  testWidgets(
+    'Excluir é um botão com borda na cor de perigo, do tamanho do Salvar',
+    (tester) async {
+      await open(
+        tester,
+        FormBalance(
+          typeBalance: 'gains',
+          balanceEdit: aluguel,
+          onDelete: () async {},
+        ),
+      );
+      final excluir = find.widgetWithText(OutlinedButton, 'Excluir');
+      expect(excluir, findsOneWidget);
+      final estilo = tester.widget<OutlinedButton>(excluir).style!;
+      expect(estilo.foregroundColor!.resolve({}), AppColors.danger);
+      final borda = estilo.side!.resolve({})!;
+      expect(borda.color, AppColors.danger);
+      expect(borda.width, 1.5);
+      // Mesmo tamanho do Salvar.
+      final salvar = find.widgetWithText(ElevatedButton, 'Salvar');
+      expect(tester.getSize(excluir), tester.getSize(salvar));
+      expect(tester.getTopRight(excluir).dx, tester.getTopRight(salvar).dx);
+    },
+  );
+
+  group('Cancelar', () {
+    testWidgets('ao adicionar, fecha o modal sem salvar', (tester) async {
+      var salvou = false;
+      await open(
+        tester,
+        FormBalance(typeBalance: 'gains', onSubmit: (_) async => salvou = true),
+      );
+      expect(find.text('Novo ganho'), findsOneWidget);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Novo ganho'), findsNothing);
+      expect(salvou, isFalse);
+    });
+
+    testWidgets('ao editar, fecha o modal sem salvar nem excluir', (
+      tester,
+    ) async {
+      var chamou = false;
+      await open(
+        tester,
+        FormBalance(
+          typeBalance: 'gains',
+          balanceEdit: aluguel,
+          onSubmit: (_) async => chamou = true,
+          onDelete: () async => chamou = true,
+        ),
+      );
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Editar ganho'), findsNothing);
+      expect(chamou, isFalse);
+    });
+
+    testWidgets(
+      'ao adicionar, fica embaixo do Salvar, na cor do tipo e do mesmo tamanho',
+      (tester) async {
+        await open(tester, const FormBalance(typeBalance: 'expenses'));
+        final cancelar = find.widgetWithText(OutlinedButton, 'Cancelar');
+        final salvar = find.widgetWithText(ElevatedButton, 'Salvar');
+        expect(tester.getTopLeft(cancelar).dx, tester.getTopLeft(salvar).dx);
+        expect(
+          tester.getTopLeft(cancelar).dy,
+          greaterThan(tester.getBottomLeft(salvar).dy),
+        );
+        expect(tester.getSize(cancelar), tester.getSize(salvar));
+        final estilo = tester.widget<OutlinedButton>(cancelar).style!;
+        expect(estilo.foregroundColor!.resolve({}), AppColors.secondary);
+        expect(estilo.side!.resolve({})!.color, AppColors.secondary);
+      },
+    );
+
+    testWidgets(
+      'ao editar, a ordem é Salvar, Excluir e, por último, Cancelar',
+      (tester) async {
+        await open(
+          tester,
+          FormBalance(
+            typeBalance: 'gains',
+            balanceEdit: aluguel,
+            onDelete: () async {},
+          ),
+        );
+        final salvar = tester.getTopLeft(
+          find.widgetWithText(ElevatedButton, 'Salvar'),
+        );
+        final excluir = tester.getTopLeft(
+          find.widgetWithText(OutlinedButton, 'Excluir'),
+        );
+        final cancelar = tester.getTopLeft(
+          find.widgetWithText(OutlinedButton, 'Cancelar'),
+        );
+        expect(salvar.dy, lessThan(excluir.dy));
+        expect(excluir.dy, lessThan(cancelar.dy));
+        expect(salvar.dx, excluir.dx);
+        expect(excluir.dx, cancelar.dx);
+      },
+    );
+
+    testWidgets('área de toque e rótulo acessíveis', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, const FormBalance());
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+  });
+
   testWidgets('novo lançamento não tem Excluir', (tester) async {
-    await open(tester, FormBalance(onDelete: (_) async {}));
+    await open(tester, FormBalance(onDelete: () async {}));
     expect(find.text('Excluir'), findsNothing);
   });
 

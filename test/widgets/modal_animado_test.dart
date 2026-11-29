@@ -73,7 +73,7 @@ void main() {
           value: salario.value,
           onTap: () => abrirModalEdicao(
             context,
-            FormBalance(balanceEdit: salario),
+            FormBalance(balanceEdit: salario, onDelete: () async {}),
             linha: Balance(
               name: salario.name,
               value: salario.value,
@@ -240,8 +240,11 @@ void main() {
       await tester.tap(find.byType(Balance));
       await passar(tester, 300);
       expect(opacidade(tester, 'Editar ganho'), 0.0);
+      // O Excluir também espera: não aparece com o modal ainda subindo.
+      expect(opacidade(tester, 'Excluir'), 0.0);
       await passar(tester, 600);
       expect(opacidade(tester, 'Editar ganho'), 1.0);
+      expect(opacidade(tester, 'Excluir'), 1.0);
     });
 
     testWidgets('tocar fora fecha e leva os textos de volta', (tester) async {

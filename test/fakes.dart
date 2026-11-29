@@ -65,12 +65,6 @@ class FakeBalanceRepository implements BalanceRepository {
     calls.add('deleteBalance $id');
     if (saveError != null) throw saveError!;
   }
-
-  @override
-  Future<void> deleteInstallment(String id, int installment) async {
-    calls.add('deleteInstallment $id $installment');
-    if (saveError != null) throw saveError!;
-  }
 }
 
 Map<String, dynamic> balanceJson(

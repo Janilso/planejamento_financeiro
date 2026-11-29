@@ -204,18 +204,9 @@ class _HomeScreenState extends State<HomeScreen> {
     _showMessage('Lançamento salvo');
   }
 
-  Future<void> _onDelete(
-    BalanceModel balance, {
-    bool onlyInstallment = false,
-  }) async {
-    if (onlyInstallment) {
-      await _balanceRepository.deleteInstallment(
-        balance.id!,
-        balance.installment,
-      );
-    } else {
-      await _balanceRepository.deleteBalance(balance.id!);
-    }
+  // Exclui o lançamento inteiro, com todas as parcelas.
+  Future<void> _onDelete(BalanceModel balance) async {
+    await _balanceRepository.deleteBalance(balance.id!);
     _reloadBalances();
     _showMessage('Lançamento excluído');
   }

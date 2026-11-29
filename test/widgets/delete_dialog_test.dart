@@ -16,7 +16,7 @@ void main() {
   final aVista = BalanceModel(name: 'Aluguel', value: 100, type: 'expenses');
 
   // Abre o diálogo e devolve uma função que lê o resultado depois.
-  Future<bool? Function()> open(WidgetTester tester, BalanceModel b) async {
+  Future<bool Function()> open(WidgetTester tester, BalanceModel b) async {
     bool? result;
     var done = false;
     await tester.pumpWidget(
@@ -39,54 +39,59 @@ void main() {
     await tester.pumpAndSettle();
     return () {
       expect(done, isTrue);
-      return result;
+      return result!;
     };
   }
 
-  testWidgets('parcelado devolve true em Só esta', (tester) async {
+  testWidgets('parcelado avisa que todas as parcelas serão excluídas', (
+    tester,
+  ) async {
     final res = await open(tester, parcelado);
     expect(find.text('Excluir "TV"?'), findsOneWidget);
     expect(
       find.text(
-        'Este lançamento tem 3 parcelas. Você pode excluir só a parcela 2 ou todas.',
+        'Este lançamento tem 3 parcelas. Todas serão excluídas. '
+        'Esta ação não pode ser desfeita.',
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('Só esta'));
+    // Só há Cancelar e Excluir: não existe excluir apenas uma parcela.
+    expect(find.text('Todas'), findsNothing);
+    expect(find.text('Só esta'), findsNothing);
+    expect(find.text('Só a última'), findsNothing);
+    await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();
     expect(res(), isTrue);
   });
 
-  testWidgets('parcelado devolve false em Todas', (tester) async {
-    final res = await open(tester, parcelado);
-    await tester.tap(find.text('Todas'));
-    await tester.pumpAndSettle();
-    expect(res(), isFalse);
-  });
-
-  testWidgets('à vista explica e devolve false em Excluir', (tester) async {
+  testWidgets('à vista explica e devolve true em Excluir', (tester) async {
     final res = await open(tester, aVista);
     expect(find.text('Esta ação não pode ser desfeita.'), findsOneWidget);
     await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();
-    expect(res(), isFalse);
+    expect(res(), isTrue);
   });
 
-  testWidgets('Cancelar devolve null', (tester) async {
+  testWidgets('Cancelar devolve false', (tester) async {
     final res = await open(tester, aVista);
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
-    expect(res(), isNull);
+    expect(res(), isFalse);
   });
 
-  testWidgets('ações destrutivas em perigo', (tester) async {
+  testWidgets('fechar tocando fora devolve false', (tester) async {
+    final res = await open(tester, parcelado);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(res(), isFalse);
+  });
+
+  testWidgets('a ação destrutiva fica em perigo', (tester) async {
     await open(tester, parcelado);
-    for (final label in ['Todas', 'Só esta']) {
-      final button = tester.widget<TextButton>(
-        find.widgetWithText(TextButton, label),
-      );
-      expect(button.style!.foregroundColor!.resolve({}), AppColors.danger);
-    }
+    final button = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Excluir'),
+    );
+    expect(button.style!.foregroundColor!.resolve({}), AppColors.danger);
   });
 
   testWidgets('contraste e área de toque', (tester) async {
