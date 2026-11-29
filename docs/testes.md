@@ -46,6 +46,7 @@ dart format --output=none --set-exit-if-changed lib test
 | `widgets/form_balance_test.dart` | Título, estilo único dos valores, contador, Cancelar (fecha sem salvar; embaixo do Salvar, e por último na edição), Excluir pela edição (botão com borda) e acessibilidade |
 | `volumes_test.dart` | Os históricos sintéticos (`test/volumes.dart`): contagem de itens, meses, ids, datas às 15:00Z e determinismo |
 | `tool/perf_resumo_test.dart` | O resumo das medições de desempenho (`tool/perf_resumo.dart`): mediana das rodadas e os vereditos aprovado, reprovado, limite e já existe |
+| `env_example_test.dart` | O `.env.example` lista só a `API_URL` e as chaves que o `build.gradle.kts` exige (`envObrigatoria`), sem nenhum valor |
 
 ## Padrões
 
@@ -61,10 +62,12 @@ dart format --output=none --set-exit-if-changed lib test
 ```sh
 flutter drive --profile --no-dds -d <celular> \
   --driver=test_driver/integration_test.dart \
-  --target=integration_test/animacoes_perf_test.dart
+  --target=integration_test/animacoes_perf_test.dart \
+  --dart-define-from-file=.env
 ```
 
 - O resultado fica em `build/integration_response_data.json`: média, p90, p99 e pior quadro de build e raster, e a contagem de quadros perdidos de cada fluxo.
+- **`--dart-define-from-file=.env` é obrigatório nos dois `drive`:** o build Android exige as chaves do Firebase (veja [Ambiente](ambiente.md)).
 - **`--no-dds` é obrigatório.** Sem ele o teste falha com "Failed to connect to VM Service".
 - **O `flutter drive` reinstala o app e apaga a sessão guardada:** depois dele o app abre no login e é preciso tocar no seletor de conta do Google.
 - O contador de "quadros perdidos" usa 16 ms fixos. No celular de 120 Hz o orçamento é 8,3 ms, então compare o p90 e o p99.
@@ -88,6 +91,7 @@ Depois das mudanças de animação (mola padrão, páginas sem loader, cor anima
 flutter drive --profile --no-dds -d <celular> \
   --driver=test_driver/perf_driver.dart \
   --target=integration_test/volume_perf_test.dart \
+  --dart-define-from-file=.env \
   [--dart-define=VOLUMES=leve,pesado,extremo]
 dart run tool/perf_resumo.dart   # tabela com as 3 rodadas mais recentes
 ```

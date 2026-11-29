@@ -10,8 +10,6 @@ import 'package:planejamento_financeiro/screens/login.dart';
 import 'package:planejamento_financeiro/screens/splash.dart';
 import 'package:planejamento_financeiro/theme/theme.dart';
 
-import 'firebase_options.dart';
-
 final navigatorKey = GlobalKey<NavigatorState>();
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -19,7 +17,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR', null);
   Intl.defaultLocale = 'pt_BR';
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp();
   await GoogleSignIn.instance.initialize();
 
   // Refresh recusado pela API: volta para o login com um aviso.

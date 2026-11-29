@@ -7,7 +7,7 @@ App Flutter (Android) pessoal e simples para controlar ganhos e gastos mês a m�
 - `flutter test` e `flutter analyze`.
 - `dart format lib test` (o hook do projeto formata cada `.dart` editado).
 - Celular do usuário por ADB sem fio: `adb connect 192.168.15.21:45721` (a porta muda quando a depuração sem fio é religada; peça a nova ao usuário).
-- Rodar no celular: `flutter run -d 192.168.15.21:45721`. Com a API local: `adb -s 192.168.15.21:45721 reverse tcp:8080 tcp:8080` e `--dart-define=API_URL=http://127.0.0.1:8080`.
+- Rodar no celular: `flutter run -d 192.168.15.21:45721 --dart-define-from-file=.env`. Com a API local (o `API_URL` do `.env` padrão): `adb -s 192.168.15.21:45721 reverse tcp:8080 tcp:8080`.
 
 ## Convenções
 
@@ -23,3 +23,4 @@ App Flutter (Android) pessoal e simples para controlar ganhos e gastos mês a m�
 - Gerar meses mantendo o dia de hoje repete e pula meses nos dias 29 a 31: use o dia 1.
 - A chave do mês ("MMM/YY", pt-BR, sem ponto, maiúsculas) precisa bater com a da API.
 - O login usa Google + Firebase Auth; o seletor de conta no celular é sempre tocado pelo usuário.
+- Toda a configuração (API e chaves do Firebase) vem do `.env` (modelo: `.env.example`), fora do git. Sem `--dart-define-from-file=.env` o build Android falha; não rode `flutterfire configure` nem recrie `google-services.json`/`firebase_options.dart` (a chave voltaria para o repositório). Mudou o `.env`? Reinstale o app.

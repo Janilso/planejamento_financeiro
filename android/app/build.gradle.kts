@@ -1,10 +1,32 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
-    id("com.google.gms.google-services")
-    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// A configuração do Firebase vem do `.env` (flutter ... --dart-define-from-file=.env).
+// O Flutter repassa os valores ao Gradle em `-Pdart-defines` (base64, separados por
+// vírgula) e aqui eles viram os mesmos recursos que o plugin google-services gerava
+// a partir do google-services.json.
+val envDoApp: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.filter { it.isNotEmpty() }
+        ?.map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+        ?.associate { it.substringBefore("=") to it.substringAfter("=", "") }
+        ?: emptyMap()
+
+fun envObrigatoria(nome: String): String {
+    val valor = envDoApp[nome]?.trim().orEmpty()
+    if (valor.isEmpty()) {
+        val aviso = "Falta $nome no .env. Rode com --dart-define-from-file=.env"
+        // Sem `dart-defines` o build não veio do Flutter (ex.: `./gradlew lint`): só avisa.
+        if (project.findProperty("dart-defines") != null) throw GradleException(aviso)
+        logger.warn(aviso)
+    }
+    return valor
 }
 
 dependencies {
@@ -34,6 +56,18 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        resValue("string", "google_app_id", envObrigatoria("FIREBASE_APP_ID"))
+        resValue("string", "google_api_key", envObrigatoria("FIREBASE_API_KEY"))
+        resValue("string", "google_crash_reporting_api_key", envObrigatoria("FIREBASE_API_KEY"))
+        resValue("string", "gcm_defaultSenderId", envObrigatoria("FIREBASE_MESSAGING_SENDER_ID"))
+        resValue("string", "project_id", envObrigatoria("FIREBASE_PROJECT_ID"))
+        resValue("string", "google_storage_bucket", envObrigatoria("FIREBASE_STORAGE_BUCKET"))
+        resValue("string", "default_web_client_id", envObrigatoria("GOOGLE_WEB_CLIENT_ID"))
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     buildTypes {
