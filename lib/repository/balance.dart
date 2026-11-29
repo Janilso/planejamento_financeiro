@@ -71,12 +71,6 @@ class BalanceRepository {
   Future<void> deleteBalance(String id) =>
       _call(() => _client.delete(ClientRequest(url: '/balances/$id')));
 
-  Future<void> deleteInstallment(String id, int installment) => _call(
-    () => _client.delete(
-      ClientRequest(url: '/balances/$id/installments/$installment'),
-    ),
-  );
-
   // O HttpClient lança um ClientResponse quando a API responde com erro.
   Future<ClientResponse> _call(
     Future<ClientResponse> Function() request,

@@ -32,7 +32,7 @@ dart format --output=none --set-exit-if-changed lib test
 | `repository/balance_test.dart` | Formato da API, `parseBalances`, mensagem de erro do `getBalances`, corpo do `POST`, rota da parcela, 409 |
 | `screens/login_para_home_test.dart` | A transição do login para a home: busca antes de navegar, voo do botão ao cartão, `Hero` desligado ao fim, abas e resumo descendo, erro na busca, login que falha e animações desligadas |
 | `screens/login_test.dart` | Erro no login (acima do botão), cancelamento e botão em 320 dp |
-| `screens/home_test.dart` | Busca única, erro com "Tentar de novo", salvar, Sair, exclusão (só a parcela, todas, cancelar, falha), edição (valor total, realizado por parcela, nome), reconstruções da home e recargas fora de ordem |
+| `screens/home_test.dart` | Busca única, erro com "Tentar de novo", salvar, Sair, exclusão (lançamento inteiro, com o aviso de todas as parcelas, cancelar, falha), edição (valor total, realizado por parcela, nome), reconstruções da home e recargas fora de ordem |
 | `widget_test.dart` | `AppButton`, inclusive com ícone em 320 dp |
 | `theme/tokens_test.dart` | Contrastes, a exceção de 3:1 da marca e as escalas de espaçamento e raio |
 | `theme/theme_test.dart` | Escala de texto, `ColorScheme` e temas de diálogo, campos, SnackBar e modal |
@@ -43,7 +43,7 @@ dart format --output=none --set-exit-if-changed lib test
 | `widgets/logo_animado_test.dart` | Logo da splash: tamanho, partes fora do lugar no começo, tudo no lugar em 1,5 s, faixas do texto sem cortar letras, movimento reduzido, o balanço das folhas no login e a saída (folhas pela direita, texto some) |
 | `widgets/delete_dialog_test.dart` | Opções, textos, cor de perigo e acessibilidade do diálogo de excluir |
 | `widgets/modal_animado_test.dart` | Modal de adicionar (círculo a partir do +, formulário depois, fechar, movimento reduzido) e de editar (linha ergue, nome e valor saem da linha, passam pelo meio e pousam exatamente no texto dos campos, fechar) e o piscar da linha ao salvar. Usa passos de 50 ms |
-| `widgets/form_balance_test.dart` | Título, estilo único dos valores, contador, Excluir pela edição e acessibilidade |
+| `widgets/form_balance_test.dart` | Título, estilo único dos valores, contador, Cancelar (fecha sem salvar; embaixo do Salvar, e por último na edição), Excluir pela edição (botão com borda) e acessibilidade |
 | `volumes_test.dart` | Os históricos sintéticos (`test/volumes.dart`): contagem de itens, meses, ids, datas às 15:00Z e determinismo |
 | `tool/perf_resumo_test.dart` | O resumo das medições de desempenho (`tool/perf_resumo.dart`): mediana das rodadas e os vereditos aprovado, reprovado, limite e já existe |
 

@@ -25,9 +25,8 @@ class BalanceTabView extends StatefulWidget {
   final ValueChanged<double>? onTabProgress;
   final Future<void> Function(BalanceModel original, BalanceModel edited)?
   onEdit;
-  // onlyInstallment: true exclui só a parcela; false, o lançamento inteiro.
-  final Future<void> Function(BalanceModel balance, {bool onlyInstallment})?
-  onDelete;
+  // Exclui o lançamento inteiro, com todas as parcelas.
+  final Future<void> Function(BalanceModel balance)? onDelete;
 
   const BalanceTabView({
     super.key,
@@ -66,10 +65,10 @@ class _BalanceTabViewState extends State<BalanceTabView>
   }
 
   Future<bool> _confirmDelete(BalanceModel balance) async {
-    final onlyInstallment = await confirmDeleteBalance(context, balance);
-    if (onlyInstallment == null || widget.onDelete == null) return false;
+    final confirmed = await confirmDeleteBalance(context, balance);
+    if (!confirmed || widget.onDelete == null) return false;
     try {
-      await widget.onDelete!(balance, onlyInstallment: onlyInstallment);
+      await widget.onDelete!(balance);
       return true;
     } catch (_) {
       if (mounted) {
@@ -254,10 +253,7 @@ class _BalanceTabViewState extends State<BalanceTabView>
                                         },
                                   onDelete: widget.onDelete == null
                                       ? null
-                                      : (only) => widget.onDelete!(
-                                          balance,
-                                          onlyInstallment: only,
-                                        ),
+                                      : () => widget.onDelete!(balance),
                                 ),
                                 linha: Balance(
                                   name: balance.name,

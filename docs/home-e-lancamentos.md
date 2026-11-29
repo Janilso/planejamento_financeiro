@@ -66,12 +66,13 @@ A cor muda com a aba de tipo: verde-água (`#44A2A6`) para ganhos e coral (`#F76
 
   | Lançamento | Texto do diálogo | Opções | Chamada |
   |---|---|---|---|
-  | Parcelado | "Este lançamento tem N parcelas. Você pode excluir só a parcela n ou todas." | "Só esta" | `deleteInstallment(id, parcela)` |
-  | Parcelado | (o mesmo) | "Todas" | `deleteBalance(id)` |
+  | Parcelado | "Este lançamento tem N parcelas. Todas serão excluídas. Esta ação não pode ser desfeita." | "Excluir" | `deleteBalance(id)` |
   | À vista | "Esta ação não pode ser desfeita." | "Excluir" | `deleteBalance(id)` |
   | Qualquer um | | "Cancelar" | nada; o item volta ao lugar |
 
-  O diálogo fica em `lib/widgets/delete_dialog.dart` (`confirmDeleteBalance`); as ações destrutivas aparecem no vermelho de perigo.
+  **Não existe excluir só uma parcela.** Excluir sempre apaga o lançamento inteiro; para ter menos parcelas, a pessoa muda a quantidade na edição.
+
+  O diálogo fica em `lib/widgets/delete_dialog.dart` (`confirmDeleteBalance`, que devolve `true` só quando a pessoa confirma); "Excluir" aparece no vermelho de perigo.
 
 - **Se a API falhar**, o item **continua na lista** e aparece "Não foi possível excluir".
 - Depois de uma exclusão que deu certo, o item sai da lista na hora (conjunto `_removed`), antes de a recarga chegar: o Flutter não aceita um `Dismissible` arrastado continuar na árvore. A chave de cada item é `id-parcela`.
@@ -89,7 +90,8 @@ A cor muda com a aba de tipo: verde-água (`#44A2A6`) para ganhos e coral (`#F76
 - **Um estilo só para os valores digitados:** Nome, Valor e o número de Parcelas usam `formValueStyle` (18 sp, regular, texto principal). O rótulo dos campos de texto fica sempre acima e o texto à esquerda.
 - **Contador:** "n/30" só aparece nos 5 últimos caracteres antes do limite.
 - **Erros de validação sem pulo:** Nome e Valor reservam a linha do erro (`helperText: ' '`, com `helperStyle` igual ao `errorStyle`). Ao tocar em Salvar com campos vazios, as mensagens aparecem sem mudar a altura do modal. Custo: o formulário fica duas linhas mais alto que antes, mesmo sem erro.
-- **Excluir pela edição:** o botão "Excluir" (só na edição) abre o mesmo diálogo do arraste e chama `onDelete(onlyInstallment)`. Se falhar, o modal fica aberto e mostra "Não foi possível excluir".
+- **Botões do modal**, um embaixo do outro, em largura total: no adicionar, "Salvar" (preenchido) e "Cancelar" (com borda, na cor do tipo); no editar, de cima para baixo, "Salvar", "Excluir" (com borda de 1,5 dp e texto no vermelho de perigo) e, por último, "Cancelar". Cancelar só fecha o modal, sem salvar, e, como o Excluir, fica desativado enquanto salva.
+- **Excluir pela edição:** o botão "Excluir" (só na edição) abre o mesmo diálogo do arraste e chama `onDelete()`.
 - O cursor, o puxador e a seleção seguem a cor do tipo.
 - O botão "Salvar" fica sem ícone, em carregando, e não responde a toques repetidos até a resposta chegar.
 - **Como abre:** o + e o toque numa linha abrem o modal animado (`abrirModalAdicionar` e `abrirModalEdicao`); detalhes em `docs/tema-e-layout.md`.

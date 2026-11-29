@@ -308,21 +308,33 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('só esta parcela', (tester) async {
+    testWidgets('excluir apaga o lançamento inteiro, com todas as parcelas', (
+      tester,
+    ) async {
       final repo = repoWithTv();
       await pumpHome(tester, repo);
       await swipeTv(tester);
 
-      await tester.tap(find.text('Só esta'));
+      expect(
+        find.text(
+          'Este lançamento tem 3 parcelas. Todas serão excluídas. '
+          'Esta ação não pode ser desfeita.',
+        ),
+        findsOneWidget,
+      );
+      // Não há mais opção de excluir só uma parcela.
+      expect(find.text('Todas'), findsNothing);
+      expect(find.text('Só esta'), findsNothing);
+      await tester.tap(find.text('Excluir'));
       await tester.pumpAndSettle();
 
-      expect(repo.calls, ['deleteInstallment abc 2']);
+      expect(repo.calls, ['deleteBalance abc']);
     });
 
     testWidgets('excluir avisa', (tester) async {
       await pumpHome(tester, repoWithTv());
       await swipeTv(tester);
-      await tester.tap(find.text('Só esta'));
+      await tester.tap(find.text('Excluir'));
       await tester.pumpAndSettle();
       expect(find.text('Lançamento excluído'), findsOneWidget);
     });
@@ -334,21 +346,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Excluir'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Só esta'));
+      await tester.tap(find.text('Excluir').last);
       await tester.pumpAndSettle();
-      expect(repo.calls, ['deleteInstallment abc 2']);
-      expect(find.text('Lançamento excluído'), findsOneWidget);
-    });
-
-    testWidgets('todas as parcelas', (tester) async {
-      final repo = repoWithTv();
-      await pumpHome(tester, repo);
-      await swipeTv(tester);
-
-      await tester.tap(find.text('Todas'));
-      await tester.pumpAndSettle();
-
       expect(repo.calls, ['deleteBalance abc']);
+      expect(find.text('Lançamento excluído'), findsOneWidget);
     });
 
     testWidgets('cancelar mantém o item', (tester) async {
@@ -368,7 +369,7 @@ void main() {
       await pumpHome(tester, repo);
       await swipeTv(tester);
 
-      await tester.tap(find.text('Só esta'));
+      await tester.tap(find.text('Excluir'));
       await tester.pumpAndSettle();
 
       expect(find.text('TV'), findsOneWidget);

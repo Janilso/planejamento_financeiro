@@ -80,16 +80,6 @@ void main() {
     });
   });
 
-  test('deleteInstallment chama a rota da parcela', () async {
-    adapter.responses.add(const FakeResponse(204, ''));
-
-    await repository.deleteInstallment('abc', 2);
-
-    final request = adapter.requests.single;
-    expect(request.method, 'DELETE');
-    expect(request.path, '/balances/abc/installments/2');
-  });
-
   test('409 vira ApiException com mensagem amigável', () async {
     adapter.responses.add(
       const FakeResponse(409, {'message': 'Chave duplicada'}),

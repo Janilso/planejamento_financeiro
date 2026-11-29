@@ -19,8 +19,8 @@ class FormBalance extends StatefulWidget {
   final String typeBalance;
   final BalanceModel? balanceEdit;
   final Future<void> Function(BalanceModel)? onSubmit;
-  // Exclui o lançamento em edição: true só a parcela, false o lançamento.
-  final Future<void> Function(bool onlyInstallment)? onDelete;
+  // Exclui o lançamento em edição, com todas as parcelas.
+  final Future<void> Function()? onDelete;
 
   const FormBalance({
     super.key,
@@ -115,17 +115,14 @@ class _FormBalanceState extends State<FormBalance> {
 
   // Excluir pela edição: o mesmo diálogo do arraste. O erro fica no modal.
   Future<void> _onDelete() async {
-    final onlyInstallment = await confirmDeleteBalance(
-      context,
-      widget.balanceEdit!,
-    );
-    if (onlyInstallment == null || !mounted) return;
+    final confirmed = await confirmDeleteBalance(context, widget.balanceEdit!);
+    if (!confirmed || !mounted) return;
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
-      await widget.onDelete!(onlyInstallment);
+      await widget.onDelete!();
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (mounted) setState(() => _error = 'Não foi possível excluir');
@@ -250,6 +247,8 @@ class _FormBalanceState extends State<FormBalance> {
                 style: textTheme.bodyMedium!.copyWith(color: AppColors.danger),
               ),
             ),
+          // De cima para baixo: Salvar, Excluir (só na edição) e Cancelar por
+          // último.
           Etapa(
             5,
             AppButton(
@@ -260,14 +259,43 @@ class _FormBalanceState extends State<FormBalance> {
             ),
           ),
           if (widget.balanceEdit != null && widget.onDelete != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: TextButton(
-                style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-                onPressed: _saving ? null : _onDelete,
-                child: const Text('Excluir'),
+            Etapa(
+              6,
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: SizedBox(
+                  height: 50,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      side: const BorderSide(
+                        color: AppColors.danger,
+                        width: 1.5,
+                      ),
+                    ),
+                    onPressed: _saving ? null : _onDelete,
+                    child: const Text('Excluir'),
+                  ),
+                ),
               ),
             ),
+          Etapa(
+            7,
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: SizedBox(
+                height: 50,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: tone,
+                    side: BorderSide(color: tone, width: 1.5),
+                  ),
+                  onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                  child: const Text('Cancelar'),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.base),
         ],
       ),
