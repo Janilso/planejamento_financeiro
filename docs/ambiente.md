@@ -8,29 +8,34 @@
 
 ## Firebase
 
-- Projeto `planejamento-financeiro-e0a27`. Os arquivos já estão no repositório: `android/app/google-services.json` e `lib/firebase_options.dart` (gerado pelo FlutterFire; não edite à mão).
+- Projeto `planejamento-financeiro-e0a27`. **Nenhuma chave fica no repositório.** A configuração do app (API e Firebase) vem de um `.env` na raiz, fora do git: copie o `.env.example` para `.env` e preencha (a primeira linha de cada grupo diz onde achar o valor no console).
+- O Flutter lê o `.env` com `--dart-define-from-file=.env` e o entrega ao Dart (só a `API_URL`) e ao Gradle. O `android/app/build.gradle.kts` transforma os valores nos recursos que o plugin `google-services` gerava do JSON (`google_app_id`, `google_api_key`, `default_web_client_id` etc.). Por isso não há mais `google-services.json`, `firebase_options.dart` nem o plugin `google-services`; o Analytics nativo continua.
+- **Sem o `.env`, o build Android falha** com "Falta ... no .env". O `flutter analyze` e o `flutter test` não precisam dele.
+- Os valores são de compilação: depois de mudar o `.env`, reinstale o app (hot reload e hot restart não pegam).
+- **Não rode `flutterfire configure`:** ele recria o `google-services.json` e o `firebase_options.dart` com a chave escrita no código.
+- A chave de API (`FIREBASE_API_KEY`) deve ser restrita no Google Cloud a **Apps Android** (pacote `br.com.janilso.planejamentofinanceiro` + SHA-1) e às APIs que o app usa. A chave ainda vai dentro do APK: o `.env` só a mantém fora do GitHub.
 - **Computador novo:** cadastre no Firebase o SHA-1 do keystore de debug, senão o login com Google falha (código 10 / `DEVELOPER_ERROR`):
 
   ```sh
   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
   ```
 
-- O `GOOGLE_CLIENT_ID` da API precisa ser o *Web client* deste projeto Firebase, que é a audiência do `idToken` do app.
+- O `GOOGLE_CLIENT_ID` da API precisa ser igual ao `GOOGLE_WEB_CLIENT_ID` do `.env` (o *Web client* deste projeto Firebase, que é a audiência do `idToken` do app).
 
 ## Rodar contra a API local
 
 ```sh
 adb reverse tcp:8080 tcp:8080
-flutter run --dart-define=API_URL=http://127.0.0.1:8080
+flutter run --dart-define-from-file=.env
 ```
 
-O `adb reverse` faz o `127.0.0.1:8080` do celular apontar para a porta 8080 do computador. Assim a API não fica exposta na rede. Sem `--dart-define`, o padrão já é esse endereço.
+O `adb reverse` faz o `127.0.0.1:8080` do celular apontar para a porta 8080 do computador. Assim a API não fica exposta na rede. É o valor da `API_URL` no `.env.example`; deixada vazia, o app usa esse mesmo endereço.
 
 O build de debug libera `http://` (`usesCleartextTraffic` só em `android/app/src/debug/AndroidManifest.xml`). O release só aceita `https://`.
 
 ## `tool/celular.sh`
 
-Instala e opera o app no celular por ADB. Exige `ADB_DEVICE=<ip>:<porta>` (a porta da depuração sem fio muda quando ela é religada).
+Instala e opera o app no celular por ADB. Exige `ADB_DEVICE=<ip>:<porta>` (a porta da depuração sem fio muda quando ela é religada) e o `.env` na raiz. No `instalar --release`, exige também o `.env.release`, que sobrescreve o `.env` (veja Release).
 
 | Comando | O que faz |
 |---|---|
@@ -51,7 +56,7 @@ O app não pede uma taxa de atualização: o Flutter segue a que o Android liber
 | Profile | Arraste contínuo | 8,38 ms | 88% |
 | Debug | Arraste contínuo | 8,79 ms | 63% |
 
-- **Julgue a fluidez em profile ou release, nunca em debug.** No debug quase 4 em cada 10 quadros atrasam e a animação parece rodar a 60 fps. Para instalar em profile: `flutter build apk --profile --dart-define=API_URL=http://127.0.0.1:8080` e `adb install -r build/app/outputs/flutter-apk/app-profile.apk` (o `tool/celular.sh instalar` só faz debug e release; o profile não tem hot reload).
+- **Julgue a fluidez em profile ou release, nunca em debug.** No debug quase 4 em cada 10 quadros atrasam e a animação parece rodar a 60 fps. Para instalar em profile: `flutter build apk --profile --dart-define-from-file=.env` e `adb install -r build/app/outputs/flutter-apk/app-profile.apk` (o `tool/celular.sh instalar` só faz debug e release; o profile não tem hot reload).
 - **Parado, a tela baixa a taxa de propósito** (a "taxa inteligente" do HyperOS). Um indicador de taxa mostrando 60 com o app em repouso é normal.
 - Perto de 3% dos quadros em profile caem para 16,7 ms; é o pior caso dos testes de desempenho (veja [Testes](testes.md)).
 
@@ -66,8 +71,10 @@ O app não pede uma taxa de atualização: o Flutter segue a que o Android liber
 ## Release
 
 ```sh
-flutter build apk --release --dart-define=API_URL=https://<endereço-da-api>
+flutter build apk --release --dart-define-from-file=.env --dart-define-from-file=.env.release
 ```
+
+- O `.env.release` (também fora do git) só tem `API_URL=https://<endereço-da-api>`. Com dois arquivos, o último sobrescreve o primeiro, então ele troca só a URL.
 
 - O manifesto principal declara a permissão de internet e o nome "Planejamento Financeiro".
 - A assinatura de release ainda usa a chave de debug (`android/app/build.gradle.kts`). Antes de publicar na Play Store, crie uma chave própria.

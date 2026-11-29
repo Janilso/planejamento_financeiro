@@ -9,7 +9,7 @@ Documentação técnica (arquitetura, sessão, home, dados, testes e ambiente): 
 - Flutter 3.50.1 (Dart 3.14).
 - Android. O app ainda não tem versão para iOS.
 - A API rodando, local ou publicada.
-- O Firebase já vem configurado: `android/app/google-services.json` e `lib/firebase_options.dart`, projeto `planejamento-financeiro-e0a27`. Para o login com Google funcionar num computador novo, cadastre no Firebase o SHA-1 do keystore de debug:
+- Um `.env` na raiz (fora do git) com a configuração do app: copie o `.env.example` e preencha (API e Firebase do projeto `planejamento-financeiro-e0a27`; veja [Ambiente](docs/ambiente.md)). Sem ele, o build Android falha. Para o login com Google funcionar num computador novo, cadastre no Firebase o SHA-1 do keystore de debug:
 
   ```sh
   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
@@ -17,7 +17,7 @@ Documentação técnica (arquitetura, sessão, home, dados, testes e ambiente): 
 
 ## Rodar no celular contra a API local
 
-A URL da API vem de `--dart-define=API_URL=...`. O padrão é `http://127.0.0.1:8080`, que funciona no celular ou no emulador por um túnel do `adb`. Assim a API não fica exposta na rede.
+A URL da API vem do `API_URL` do `.env`. Vazio, o padrão é `http://127.0.0.1:8080`, que funciona no celular ou no emulador por um túnel do `adb`. Assim a API não fica exposta na rede.
 
 1. Suba a API local (veja o README dela). Ela escuta na porta 8080.
 2. Conecte o celular por USB ou pela depuração sem fio (`adb connect <ip>:<porta>`).
@@ -25,7 +25,7 @@ A URL da API vem de `--dart-define=API_URL=...`. O padrão é `http://127.0.0.1:
 
    ```sh
    adb reverse tcp:8080 tcp:8080
-   flutter run --dart-define=API_URL=http://127.0.0.1:8080
+   flutter run --dart-define-from-file=.env
    ```
 
 O script `tool/celular.sh` faz tudo isso e ainda captura a tela e interage com ela. Ele serve para testes guiados:
@@ -43,8 +43,10 @@ O build de debug libera `http://` (`usesCleartextTraffic`, só em `android/app/s
 ## Build de release
 
 ```sh
-flutter build apk --release --dart-define=API_URL=https://<endereço-da-api>
+flutter build apk --release --dart-define-from-file=.env --dart-define-from-file=.env.release
 ```
+
+O `.env.release` só tem `API_URL=https://<endereço-da-api>` e sobrescreve o do `.env`.
 
 A assinatura de release ainda usa a chave de debug. Antes de publicar na Play Store, é preciso criar uma chave própria.
 

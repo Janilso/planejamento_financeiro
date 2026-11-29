@@ -48,6 +48,6 @@ O formulário mostra essa mensagem dentro do modal. A exclusão pela lista mostr
 
 ## Cliente HTTP (`lib/network/`)
 
-- **`api_config.dart`:** `apiUrl` vem de `--dart-define=API_URL=...`. O padrão é `http://127.0.0.1:8080`, que funciona no celular e no emulador com `adb reverse tcp:8080 tcp:8080`.
+- **`api_config.dart`:** `apiUrl` vem do `API_URL` do `.env` (`--dart-define-from-file=.env`; veja [Ambiente](ambiente.md)). O padrão é `http://127.0.0.1:8080`, que funciona no celular e no emulador com `adb reverse tcp:8080 tcp:8080`.
 - **`http_client.dart`:** `DioFactory` cria o Dio com a URL e timeouts de 20 s. O `HttpClient` expõe `get`, `post`, `put`, `patch` e `delete` com `ClientRequest(url, body, headers, params)` e devolve `ClientResponse`; um erro HTTP é **lançado** como `ClientResponse`, que o repositório converte em `ApiException`.
 - **`auth_interceptor.dart`:** o token e a renovação; veja [Autenticação e sessão](autenticacao-e-sessao.md).

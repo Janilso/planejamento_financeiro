@@ -12,13 +12,14 @@
 #   voltar                     botão voltar do Android
 #
 # A porta da depuração sem fio muda quando ela é religada, por isso não há valor padrão.
-# API_URL (opcional) é passada ao app; o padrão usa o túnel adb reverse para a API local.
+# A configuração (API e Firebase) vem do .env na raiz (modelo: .env.example). No
+# `instalar --release`, o .env.release sobrescreve o .env (ex.: API_URL com https).
 set -euo pipefail
 
 APP_ID="br.com.janilso.planejamentofinanceiro"
 
 uso() {
-  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -57,9 +58,17 @@ case "${1:-}" in
     modo="debug"
     [ "${2:-}" = "--release" ] && modo="release"
 
+    raiz="$(cd "$(dirname "$0")/.." && pwd)"
+    defines=("--dart-define-from-file=$raiz/.env")
+    [ -f "$raiz/.env" ] || { echo "Erro: falta o .env na raiz do projeto (copie o .env.example e preencha)." >&2; exit 1; }
+    if [ "$modo" = "release" ]; then
+      [ -f "$raiz/.env.release" ] || { echo "Erro: falta o .env.release com a API_URL https:// do release." >&2; exit 1; }
+      defines+=("--dart-define-from-file=$raiz/.env.release")
+    fi
+
     adb connect "$ADB_DEVICE" >/dev/null
     adb_ reverse tcp:8080 tcp:8080 >/dev/null
-    flutter build apk "--$modo" "--dart-define=API_URL=${API_URL:-http://127.0.0.1:8080}"
+    (cd "$raiz" && flutter build apk "--$modo" "${defines[@]}")
     adb_ install -r "build/app/outputs/flutter-apk/app-$modo.apk"
     acordar
     adb_ shell am start -W -n "$APP_ID/.MainActivity"
